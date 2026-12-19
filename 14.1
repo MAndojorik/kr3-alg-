@@ -1,0 +1,37 @@
+bids = {'A': 120, 'B': 150, 'C': 90, 'D': 175}
+def vickrey(bids):
+    s = sorted(bids.items(), key=lambda x: -x[1])
+    w, t = s[0]
+    d = s[1][1]
+    return w, d, t - d
+def first_price(bids):
+    s = sorted(bids.items(), key=lambda x: -x[1])
+    w, t = s[0]
+    return w, t
+def dutch(bids, start=200, step=25):
+    p = start
+    u = max(bids, key=bids.get)
+    while p > 0:
+        if bids[u] >= p:
+            return u, p
+        p -= step
+    return u, 0
+def english(bids):
+    s = sorted(bids.items(), key=lambda x: -x[1])
+    w = s[0][0]
+    d = s[1][1]
+    return w, d + 1  # чуть больше второй
+w, p, q = vickrey(bids)
+print("Викри: победитель", w, "цена", p, "излишек", q)
+print("Закрытый первый:", first_price(bids))
+print("Голландский:", dutch(bids))
+print("Английский:", english(bids))
+# Для B при разных ставках
+tb = 150
+for b in [150, 200]:
+    s = sorted([('A',120),('B',b),('C',90),('D',175)], key=lambda x:-x[1])
+    if s[0][0] == 'B':
+        p = s[1][1]
+        print(f"B ставит {b}: выигрывает, платит {p}, излишек {tb - p}")
+    else:
+        print(f"B ставит {b}: проигрывает, излишек 0")
