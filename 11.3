@@ -1,0 +1,33 @@
+def xor_all(heaps):
+    x = 0
+    for h in heaps:
+        x ^= h
+    return x
+def normal_nim(heaps):
+    x = xor_all(heaps)
+    if x == 0:
+        return "Второй", None
+    for i, h in enumerate(heaps):
+        t = h ^ x
+        if t < h:
+            return "Первый", (i, h - t)
+    return "Первый", None
+def misere_nim_winner(heaps):
+    if all(h <= 1 for h in heaps):
+        return "Первый" if len(heaps) % 2 == 0 else "Второй"
+    return "Первый" if xor_all(heaps) != 0 else "Второй"
+# Обычный Ним (7, 7, 7)
+heaps = [7, 7, 7]
+w, m = normal_nim(heaps)
+print("Обычный Ним (7, 7, 7):")
+print("  XOR =", xor_all(heaps), "-> победитель:", w)
+if m:
+    i, k = m
+    print(f"  Выигрышный ход: кучка {i+1}, убрать {k}")
+# Misère Nim (7, 7, 7)
+print("\nMisère Nim (7, 7, 7):")
+print("  Победитель:", misere_nim_winner(heaps))
+# Проверка на пяти позициях
+print("\nПроверка misere_nim_winner:")
+for p in [(1,1,1), (1,1), (2,2), (3,4,5), (1,2,3)]:
+    print(f"  {p}: победитель — {misere_nim_winner(list(p))}")
