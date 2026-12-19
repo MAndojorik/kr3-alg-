@@ -1,0 +1,44 @@
+def find_pure_ne(matrix):
+    n, m = len(matrix), len(matrix[0])
+    e = []
+    for i in range(n):
+        for j in range(m):
+            r1 = all(matrix[i][j][0] >= matrix[k][j][0] for k in range(n))
+            r2 = all(matrix[i][j][1] >= matrix[i][k][1] for k in range(m))
+            if r1 and r2:
+                e.append((i, j))
+    return e
+def dominates(a, b):
+    return all(x >= y for x, y in zip(a, b))
+matrix = [
+    [(3, 3), (0, 5)],
+    [(5, 0), (1, 1)],
+]
+na = ["L", "R"]
+nb = ["L", "R"]
+e = find_pure_ne(matrix)
+print("Чистые NE в исходной игре:", [(na[i], nb[j]) for i, j in e])
+ra = [[matrix[i][j][0] for j in range(2)] for i in range(2)]
+cb = [[matrix[i][j][1] for i in range(2)] for j in range(2)]
+print("\nДоминирование у A:")
+for i in range(2):
+    for k in range(2):
+        if i != k and dominates(ra[i], ra[k]):
+            print(f"  {na[i]} доминирует {na[k]}")
+print("Доминирование у B:")
+for j in range(2):
+    for k in range(2):
+        if j != k and dominates(cb[j], cb[k]):
+            print(f"  {nb[j]} доминирует {nb[k]}")
+# Упрощённая игра после удаления L: только (R, R)
+print("\nПосле удаления доминируемых стратегий остаётся:")
+print("  (R, R) =", matrix[1][1])
+# Парето-проверка
+print("\nПарето-анализ:")
+cs = {(na[i], nb[j]): matrix[i][j] for i in range(2) for j in range(2)}
+for c, u in cs.items():
+    d = any(
+        v[0] >= u[0] and v[1] >= u[1] and (v[0] > u[0] or v[1] > u[1])
+        for c2, v in cs.items() if c2 != c
+    )
+    print(f"  {c} = {u}: {'Парето-доминируется' if d else 'Парето-оптимально'}")
