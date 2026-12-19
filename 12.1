@@ -1,0 +1,9 @@
+def minimax_array(tree):
+    return max(min(branch) for branch in tree)
+tree = [[7, 2, 1], [9, 4, 6], [3, 8, 1]]
+m = [min(b) for b in tree]
+print("Значения MIN-узлов:", m)
+v = max(m)
+print("Значение корня:", v)
+print("Оптимальный ход MAX: поддерево", m.index(v) + 1)
+print("Проверка функцией минимакса:", minimax_array(tree))
