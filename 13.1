@@ -1,24 +1,36 @@
-class Node:
-    def __init__(self, value=None, children=None):
-        self.value = value
-        self.children = children or []
-def minimax(node, maximizing):
-    if not node.children:
-        return node.value
-    if maximizing:
-        return max(minimax(c, False) for c in node.children)
-    return min(minimax(c, True) for c in node.children)
-tv = [[1, 0, 0], [-1, 1], [0, -1], [0, 1]]
-r = Node(children=[
-    Node(children=[Node(value=v) for v in br])
-    for br in tv
-])
-z = minimax(r, True)
-m = [min(b) for b in tv]
-bm = [i + 1 for i, q in enumerate(m) if q == z]
-print("Значения MIN-узлов (O):", m)
-print("Значение корня (X):", z)
-print("Оптимальные ходы X (номера поддеревьев):", bm)
-# Оптимальная последовательность: X идёт в поддерево 1,
-# O выбирает лист с оценкой 0 -> ничья
-print("\nОптимальная игра: X -> поддерево 1, O -> лист с оценкой 0, результат 0 (ничья)")
+def find_pure_ne(matrix):
+    n, m = len(matrix), len(matrix[0])
+    e = []
+    for i in range(n):
+        for j in range(m):
+            r1 = all(matrix[i][j][0] >= matrix[k][j][0] for k in range(n))
+            r2 = all(matrix[i][j][1] >= matrix[i][k][1] for k in range(m))
+            if r1 and r2:
+                e.append((i, j))
+    return e
+def find_mixed_ne_2x2(A):
+    a, b = A[0]
+    c, d = A[1]
+    u = (b - d) + (c - a)
+    v = (d - c) + (a - b)
+    if u == 0 or v == 0:
+        return None
+    q = (b - d) / u
+    p = (d - c) / v
+    if 0 < p < 1 and 0 < q < 1:
+        return (p, 1 - p), (q, 1 - q)
+    return None
+matrix = [
+    [(4, 3), (1, 4)],
+    [(3, 1), (2, 2)],
+]
+A = [[4, 1], [3, 2]]
+print("Чистые NE:", find_pure_ne(matrix))
+print("Смешанное NE:", find_mixed_ne_2x2(A))
+# Доминирование
+def dominates(x, y):
+    return all(u >= v for u, v in zip(x, y))
+p1 = [matrix[0][0][0], matrix[0][1][0]], [matrix[1][0][0], matrix[1][1][0]]
+p2 = [matrix[0][0][1], matrix[1][0][1]], [matrix[0][1][1], matrix[1][1][1]]
+print("Игрок 1: A1 доминирует A2?", dominates(*p1))
+print("Игрок 2: B2 доминирует B1?", dominates(*p2))
