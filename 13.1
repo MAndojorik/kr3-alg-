@@ -1,0 +1,24 @@
+class Node:
+    def __init__(self, value=None, children=None):
+        self.value = value
+        self.children = children or []
+def minimax(node, maximizing):
+    if not node.children:
+        return node.value
+    if maximizing:
+        return max(minimax(c, False) for c in node.children)
+    return min(minimax(c, True) for c in node.children)
+tv = [[1, 0, 0], [-1, 1], [0, -1], [0, 1]]
+r = Node(children=[
+    Node(children=[Node(value=v) for v in br])
+    for br in tv
+])
+z = minimax(r, True)
+m = [min(b) for b in tv]
+bm = [i + 1 for i, q in enumerate(m) if q == z]
+print("Значения MIN-узлов (O):", m)
+print("Значение корня (X):", z)
+print("Оптимальные ходы X (номера поддеревьев):", bm)
+# Оптимальная последовательность: X идёт в поддерево 1,
+# O выбирает лист с оценкой 0 -> ничья
+print("\nОптимальная игра: X -> поддерево 1, O -> лист с оценкой 0, результат 0 (ничья)")
